@@ -55,7 +55,17 @@ nav svg{width:24px;height:24px}
 #ticket{background:#fff;border:1px dashed #9AA39D;border-radius:6px;padding:16px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#000;max-width:340px;margin:12px auto}
 #ticket .c{text-align:center}#ticket .tl{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 #ticket hr{border:none;border-top:1px dashed #000;margin:8px 0}#ticket .gr{font-size:15px;font-weight:700}
-@media print{@page{size:58mm auto;margin:2mm}body{background:#fff}nav,#app>*:not(#ticket){display:none!important}#app{padding:0}#ticket{border:none;max-width:none;margin:0;padding:0;font-size:11px}}
+@media print{body{background:#fff}nav,#app>*:not(#ticket):not(#plw){display:none!important}#app{padding:0}#ticket{border:none;max-width:none;margin:0;padding:0;font-size:11px}
+body.pl #plw{height:auto!important;margin:0}body.pl #plista{transform:none!important;width:auto!important;box-shadow:none!important;border:none!important;padding:0!important}}
+#plw{overflow:hidden;margin:10px 0}
+#plista{width:760px;background:#fff;border:1px solid #E4E8E2;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px 20px;transform-origin:top left;color:#000;font-family:Arial,Helvetica,sans-serif}
+#plista .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0F7A4F;padding-bottom:6px;margin-bottom:8px}
+#plista .pcols{column-count:2;column-gap:22px}
+#plista .pc{break-inside:avoid;margin-bottom:6px}
+#plista .pct{display:flex;justify-content:space-between;font-weight:700;color:#0F7A4F;border-bottom:1px solid #9BC4AE;margin-top:4px}
+#plista .pr{display:flex;gap:6px;border-bottom:1px dotted #C9D1CB}
+#plista .pr span:first-child{flex:1;min-width:0}
+#plista .pv{width:64px;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -133,14 +143,14 @@ var dv={},iDev=0,cargo=0;K.forEach(function(x){dv[x]=N(h.dev[x]);iDev+=dv[x]*pT(
 var iFri=k.fri*pT(c,'fri'),toca=c.modo==='dia'?c.sT+cargo-iDev:c.sT+iFri-iDev;
 return{k:k,dv:dv,dvk:dv.cal+dv.chi+dv.fri,iDev:iDev,pag:pag,cargo:cargo,quedo:r2(c.sT+cargo-iDev-pag),toca:r2(toca),falta:r2(Math.max(0,toca-pag)),man:r2(c.modo==='sig'?cargo-iFri:0),kk:k.cal+k.chi+k.fri}}
 
-function go(p){U.recien=false;U.pg=p;U.cli=null;U.add=false;U.conf=null;U.cart=[];U.rc={};render();if(!irA(U.last))window.scrollTo(0,0)}
+function go(p){U.recien=false;U.plist=false;U.pg=p;U.cli=null;U.add=false;U.conf=null;U.cart=[];U.rc={};render();if(!irA(U.last))window.scrollTo(0,0)}
 function irA(id){var e=id!=null&&($('row'+id)||$('mrow'+id));if(e){e.scrollIntoView({block:'center'});return true}return false}
 function volver(){var id=U.cli;U.cli=null;U.last=id;U.cart=[];U.rc={};render();if(!irA(id))window.scrollTo(0,0)}
 function abrir(id,t){U.cli=id;U.last=id;U.cart=[];U.rc={};U.ct=t||'lib';U.mc=id;U.conf=null;render();window.scrollTo(0,0)}
 function nav(){$('nav').innerHTML=[['ini','Inicio','home'],['tor','Clientes','users'],['may','Ventas','store'],['pre','Precios','tag']].map(function(t){return '<button onclick="go(\''+t[0]+'\')" class="'+(U.pg===t[0]?'on':'')+'">'+svg(t[2],'')+t[1]+'</button>'}).join('')}
 function render(){var h=U.cli!==null?pCliente():U.pg==='ini'?pInicio():U.pg==='tor'?pTortilla():U.pg==='may'?pMayoreo():pPrecios();
 if(!saveOk)h='<div class="warn">No se pudieron guardar los datos en el teléfono. Haz un respaldo ahora.</div>'+h;
-$('app').innerHTML=h;nav();if(U.cli!==null&&U.ct==='lib')upd();if(U.cli!==null&&U.ct==='hd')updH();if($('resM'))calcM()}
+$('app').innerHTML=h;nav();if(U.cli!==null&&U.ct==='lib')upd();if(U.cli!==null&&U.ct==='hd')updH();if($('resM'))calcM();if($('plw'))ajustaLista()}
 function dosToques(k,fn){if(U.conf===k){U.conf=null;fn()}else{U.conf=k;render()}}
 
 /* ---------- Inicio ---------- */
@@ -154,6 +164,7 @@ h+='<div class="g2" style="margin-bottom:10px"><div class="mt"><small>Por cobrar
 h+='<div class="mt"><small>Tortilla entregada hoy</small><div style="display:flex;justify-content:space-between;font-size:15px;margin-top:4px"><span>'+D.TP.cal.n+' <b>'+kg(k.cal)+'</b></span><span>Fría <b>'+kg(k.fri)+'</b></span><span>Chica <b>'+kg(k.chi)+'</b></span></div></div>';
 h+='<div class="sec">Deben más de tortilla</div>'+(top.length?'<div class="cd" style="padding:6px 14px">'+top.map(function(x){return '<div class="ln"><span>'+esc(x.c.n)+'</span><b class="debe">'+m(x.q)+'</b></div>'}).join('')+'</div>':'<div style="font-size:14px;color:#5B6660">Nadie debe tortilla.</div>');
 h+='<button class="w dark" style="margin-top:18px" onclick="dosToques(\'cerrar\',cerrarDia)">'+(U.conf==='cerrar'?'Toca otra vez para cerrar el día':'Cerrar el día')+'</button><div style="font-size:13px;color:#5B6660;margin-top:6px">Guarda lo que quedó debiendo cada cliente, pasa al día siguiente y saca la hoja en Excel con los adeudos.</div>'+(U.recien?'<div class="warn" style="background:#E3F1EA;color:#0B5C3B">Día cerrado. Si no se abrió la hoja, toca <b>Hoja del día en Excel</b> abajo.</div>':'');
+h+='<button class="w" style="margin-top:18px" onclick="salirA()">Cerrar sesión</button>';
 h+='<div class="sec">Respaldo y Excel</div><div class="cd"><button class="w" onclick="respaldo()">Guardar respaldo</button><label class="w" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #D5DBD3;border-radius:12px;margin-top:8px;background:#fff;font-size:16px">Recuperar respaldo<input type="file" accept=".json,application/json" style="display:none" onchange="importar(this)"></label><button class="w" style="margin-top:8px" onclick="hojaExcel()">Hoja del día en Excel</button><div class="err" id="rerr"></div><div style="font-size:13px;color:#5B6660">Haz un respaldo seguido. Si borras el ícono de la app se borran los datos.</div></div>';
 return h}
 function cerrarDia(){D.CL.forEach(function(c){var r=calcT(c);if(r.kk||r.pag||r.dvk)c.hist.unshift({f:D.fecha,k:r.k,dv:r.dvk,pag:r.pag,cargo:r2(r.cargo-r.iDev),quedo:r.quedo,prev:c.sT,e:JSON.parse(JSON.stringify(c.hoy.e)),dvd:JSON.parse(JSON.stringify(c.hoy.dev)),pr:{cal:pT(c,'cal'),fri:pT(c,'fri'),chi:pT(c,'chi')}});if(c.hist.length>90)c.hist.length=90;c.sT=r.quedo;c.hoy=nh()});
@@ -437,7 +448,8 @@ function setPM(k,x){var c=cli(U.cli);if(x==='')delete c.pm[k];else c.pm[k]=N(x);
 function pPrecios(){var pt=U.pt==='tor'?'tor':'prod';var h='<div class="sg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">'+[['prod','Productos'],['tor','Tortilla']].map(function(x){return '<button onclick="U.pt=\''+x[0]+'\';U.conf=null;U.ep=null;render()" class="'+(pt===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
 if(pt==='tor')return h+'<h1>Precios de tortilla</h1><div style="font-size:14px;color:#5B6660;margin-top:4px">Precio general por kg. Los precios de cada cliente están en su página.</div><div class="cd" style="padding:4px 14px;margin-top:12px">'+K.map(function(k){return pin(D.TP[k].n,D.TP[k].p,'0','D.TP.'+k+'.p=N(this.value);guardar()')}).join('')+'</div>';
 h+='<div style="display:flex;justify-content:space-between;align-items:center"><h1>Productos</h1><button onclick="U.ep=U.ep===\'nuevo\'?null:\'nuevo\';U.conf=null;render()">'+svg(U.ep==='nuevo'?'x':'plus')+' Producto</button></div>';
-h+=cardSheet();if(U.ep==='nuevo')h+=formProd(null);
+if(U.plist)return h+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button onclick="U.plist=false;render()">'+svg('back')+' Productos</button><button class="pri" onclick="imprimeLista()">Imprimir o guardar PDF</button></div><div style="font-size:13px;color:#5B6660;margin-top:8px">Así se ve tu lista en una hoja carta. Al imprimir, elige tamaño carta.</div>'+listaImp();
+h+=cardSheet()+'<div class="g2" style="margin-bottom:6px"><button onclick="verLista()">Imprimir lista de precios</button><button onclick="enlaceEmp()">Enlace para empleados</button></div>';if(U.ep==='nuevo')h+=formProd(null);
 h+='<input id="cbM" value="'+esc(U.qp||'')+'" placeholder="Buscar: nombre, código o categoría" '+CBA+' oninput="U.qp=this.value;listaProd()" aria-label="Buscar producto" style="margin-top:12px">';
 var cs=cats(),cf=U.cf&&cs.indexOf(U.cf)>=0?U.cf:'';
 h+='<div style="display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px">'+[['','Todas']].concat(cs.map(function(c){return[c,c]})).map(function(x){return '<button onclick="U.cf=\''+esc(x[0]).replace(/'/g,'&#39;')+'\';listaProd();marcaCat(this)" class="chip'+(cf===x[0]?' on':'')+'" style="flex-shrink:0;min-height:36px;border-radius:18px;font-size:14px;padding:0 14px;'+(cf===x[0]?'background:#16201B;color:#fff;border-color:transparent':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div id="lp">'+filasProd()+'</div>';
@@ -480,6 +492,26 @@ function cardSheet(){var i=D.sheetInfo||{},mal=i.err&&(!i.f||i.fe>i.f);
 var est=mal?'No se pudo leer la hoja ('+esc(i.err)+'). Se usan los últimos precios.':i.f?'Última actualización: '+fh(i.f)+' · '+i.n+' productos':(D.sheetUrl?'Todavía no se ha leído.':'');
 return '<div class="cd" style="margin:12px 0"><div style="font-weight:600">Lista de Google Sheets</div><div style="font-size:13px;color:#5B6660;margin:4px 0 8px">'+(D.sheetUrl?'Conectada. Cada vez que abres la app se actualizan los productos y precios generales. Los precios especiales de tus clientes no se tocan.':'Pega el enlace de tu hoja de Google. La app tomará de ahí tus productos y precios cada vez que la abras.')+'</div><input id="surl" value="'+esc(D.sheetUrl||'')+'" placeholder="Enlace de la hoja de Google" '+CBA+' aria-label="Enlace de la hoja"><div class="g2" style="margin-top:8px"><button class="pri" onclick="conectaSheet()">'+(D.sheetUrl?'Actualizar ahora':'Conectar')+'</button>'+(D.sheetUrl?'<button onclick="dosToques(\'dsh\',function(){D.sheetUrl=\'\';D.sheetInfo=null;guardar();render()})" class="'+(U.conf==='dsh'?'danger':'')+'">'+(U.conf==='dsh'?'¿Desconectar?':'Desconectar')+'</button>':'')+'</div><div id="smsg" style="font-size:13px;margin-top:8px;color:'+(mal?'#B42318':'#0F7A4F')+'">'+est+'</div></div>'}
 function conectaSheet(){var u=$('surl').value.trim();if(!u){msgS('Pega el enlace de tu hoja.','err');return}if(!/^https?:\/\//.test(u)){msgS('Ese enlace no es válido. Cópialo completo desde Google Sheets.','err');return}D.sheetUrl=u;guardar();syncSheet(true)}
+/* ---------- Acceso ---------- */
+var ADM='a7a7f23d9ade1899d243f329d43c5f83482df91f46286d2f0b2caf8fa1ee9eac';
+function sesionA(){try{return localStorage.getItem('espiga_adm_sesion')==='ok'}catch(e){return false}}
+async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function loginA(){$('nav').innerHTML='';$('nav').style.display='none';$('app').innerHTML='<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:12px"><div style="width:84px;height:84px;border-radius:22px;background:#0F7A4F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto 6px">ED</div><h1 style="text-align:center">La Espiga Dorada</h1><div style="text-align:center;color:#5B6660;margin-bottom:10px">Administrador</div><input id="lu" placeholder="Usuario" autocomplete="username" autocapitalize="off" autocorrect="off" aria-label="Usuario"><input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña" onkeydown="if(event.key===\'Enter\')entrarA()"><div class="err" id="lerr"></div><button class="w pri" onclick="entrarA()">Entrar</button></div>'}
+async function entrarA(){var u=$('lu').value.trim().toLowerCase(),p=$('lp').value;if(!u||!p){$('lerr').textContent='Escribe tu usuario y contraseña.';return}
+if(await sha(u+':'+p)!==ADM){$('lerr').textContent='Usuario o contraseña incorrectos.';return}try{localStorage.setItem('espiga_adm_sesion','ok')}catch(e){}$('nav').style.display='';render();setTimeout(function(){syncSheet(false)},300)}
+function salirA(){try{localStorage.removeItem('espiga_adm_sesion')}catch(e){}loginA()}
+/* ---------- Lista de precios para imprimir ---------- */
+function abrv(u){return {pieza:'pza',paquete:'paq',bulto:'bto',display:'disp',litro:'lt'}[u]||u}
+function listaImp(){var cs=cats(),G=cs.map(function(c){return[c,D.PR.filter(function(p){return catDe(p)===c&&(tieneT(p,'may')||tieneT(p,'pz'))}).sort(function(a,b){return(a.ord!=null&&b.ord!=null)?a.ord-b.ord:a.n.localeCompare(b.n)})]}).filter(function(g){return g[1].length});
+var n=0;G.forEach(function(g){n+=g[1].length+1.6});var fs=Math.max(7,Math.min(13,Math.floor(((960-60)*2/Math.max(n,1))*0.68)));
+function pv(p,t){return tieneT(p,t)?m(N(t==='pz'?p.pz:p.p)).replace('.00','')+' <span style="color:#555;font-size:.85em">'+esc(abrv(uV(p,t)))+'</span>':'—'}
+return '<div id="plw"><div id="plista" style="font-size:'+fs+'px;line-height:1.38"><div class="ph"><div><div style="font-size:1.7em;font-weight:800;color:#0F7A4F">La Espiga Dorada</div><div>Reforma Nº 318, Macuspana, Tab.</div></div><div style="text-align:right"><div style="font-size:1.25em;font-weight:700">Lista de precios</div><div>'+fTxt(hoyISO())+'</div></div></div><div class="pcols">'+
+G.map(function(g){return '<div class="pc"><div class="pct"><span>'+esc(g[0])+'</span><span style="display:flex;gap:6px;font-size:.85em"><span class="pv">Mayoreo</span><span class="pv">Menudeo</span></span></div>'+g[1].map(function(p){return '<div class="pr"><span>'+esc(p.n)+(p.ret?' <b style="font-size:.75em;color:#8A3D05">RET</b>':'')+'</span><span class="pv">'+pv(p,'may')+'</span><span class="pv">'+pv(p,'pz')+'</span></div>'}).join('')+'</div>'}).join('')+'</div></div></div>'}
+function verLista(){U.plist=true;render();window.scrollTo(0,0)}
+function ajustaLista(){var w=$('plw'),p=$('plista');if(!w||!p)return;var s=Math.min(1,(w.clientWidth||340)/(p.offsetWidth||760));p.style.transform='scale('+s+')';w.style.height=(p.offsetHeight*s+2)+'px'}
+function imprimeLista(){document.body.classList.add('pl');var st=document.createElement('style');st.id='pgs';st.textContent='@page{size:letter;margin:8mm}';document.head.appendChild(st);setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('pl');var x=$('pgs');if(x)x.remove()},500)},50)}
+function enlaceEmp(){if(!D.sheetUrl){msgS('Primero conecta tu hoja de Google.','err');return}var u=location.href.split('#')[0].replace(/[^\/]*$/,'')+'precios.html#s='+encodeURIComponent(D.sheetUrl);
+if(navigator.share){navigator.share({title:'Precios Espiga Dorada',text:'Abre este enlace para ver los precios:',url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u);msgS('Enlace copiado: '+u,'')}catch(e){msgS(u,'')}}}
 function marcaCat(b){var bs=b.parentNode.children;for(var i=0;i<bs.length;i++){bs[i].style.background='';bs[i].style.color='';bs[i].style.borderColor=''}b.style.background='#16201B';b.style.color='#fff';b.style.borderColor='transparent'}
 function listaProd(){var e=$('lp');if(e)e.innerHTML=filasProd()}
 function filasProd(){var q=(U.qp||'').trim(),L=q?busca(q,500):D.PR.slice(),cs=cats(),cf=U.cf&&cs.indexOf(U.cf)>=0?U.cf:'';if(cf)L=L.filter(function(p){return catDe(p)===cf});
@@ -512,9 +544,8 @@ function borrarCat(i){var c=cats()[i];D.CAT=(D.CAT||[]).filter(function(x){retur
 document.addEventListener('focusin',function(ev){var x=ev.target;if(x&&x.tagName==='INPUT'&&x.getAttribute('inputmode')==='decimal'){if(x.value==='0')x.value='';setTimeout(function(){var n=x.value.length;try{x.setSelectionRange(n,n)}catch(e){}},0)}});
 cargar();guardar();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-render();
-setTimeout(function(){syncSheet(false)},400);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)syncSheet(false)});
+if(sesionA()){render();setTimeout(function(){syncSheet(false)},400)}else loginA();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&sesionA())syncSheet(false)});
 </script>
 </body>
 </html>
