@@ -89,7 +89,7 @@ fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(func
 .catch(function(e){P.err=String(e&&e.message||e)}).then(function(){cargando=false;pinta()})}
 /* ---- pantalla ---- */
 function inicio(){var h=location.hash.match(/s=([^&]+)/);if(h){P.url=decodeURIComponent(h[1]);save()}
-$('app').innerHTML='<div class="top"><div class="hd"><h1>Precios<small>La Espiga Dorada</small></h1><button onclick="salir()" style="font-size:14px;min-height:40px">Salir</button></div><input id="q" type="search" placeholder="Buscar producto…" value="'+esc(S.q)+'" oninput="S.q=this.value;lista()" autocomplete="off" autocorrect="off" aria-label="Buscar producto"><div class="chips" id="chips"></div></div><div id="lista"></div><div class="est" id="est"></div>';
+$('app').innerHTML='<div class="top"><div class="hd"><h1>Precios<small>La Espiga Dorada</small></h1><button onclick="salir()" style="font-size:14px;min-height:40px">Salir</button></div><input id="q" type="search" placeholder="Buscar producto…" value="'+esc(S.q)+'" oninput="S.q=this.value;lista()" autocomplete="off" autocorrect="off" aria-label="Buscar producto"><div class="chips" id="chips"></div></div><div id="lista"></div><div class="est" id="est"></div><div class="est" style="margin-top:4px">Versión 25-nov-B</div>';
 pinta();actualizar()}
 function pinta(){if(!$('lista'))return;var L=P.items||[],cs=[];L.forEach(function(p){if(cs.indexOf(p.c)<0)cs.push(p.c)});if(S.cat&&cs.indexOf(S.cat)<0)S.cat='';
 $('chips').innerHTML=[''].concat(cs).map(function(c){return '<button class="chip'+(S.cat===c?' on':'')+'" onclick="S.cat=this.dataset.c;pinta()" data-c="'+esc(c)+'">'+esc(c||'Todo')+'</button>'}).join('');
