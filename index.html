@@ -457,6 +457,9 @@ h+='<div class="sec">Categorías</div><div class="cd" style="padding:4px 14px">'
 return h}
 
 /* ---------- Lista de Google Sheets ---------- */
+function numHoja(x){var s=String(x==null?'':x).replace(/[$\s ]/g,'');if(!s)return null;var c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+if(c>=0&&d>=0){s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(c>=0){s=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+var n=parseFloat(s);return isFinite(n)?n:null}
 function csvParse(s){var R=[],row=[],f='',q=false,i=0,c;s=String(s).replace(/^﻿/,'');
 for(;i<s.length;i++){c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
 else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}
@@ -474,7 +477,7 @@ R.slice(1).forEach(function(r,i){var nom=g(r,'n');if(!nom)return;var pres=g(r,'p
 var p=(cb&&D.PR.find(function(x){return x.cb===cb&&!vistos[x.id]}))||D.PR.find(function(x){return x.key===key&&!vistos[x.id]})||D.PR.find(function(x){return !x.src&&normN(x.n)===key&&!vistos[x.id]});
 if(!p){p={id:'s'+Date.now()+'_'+i};D.PR.push(p)}vistos[p.id]=1;n++;
 var pm=g(r,'pm'),pz=g(r,'pz');
-p.n=full;p.key=key;p.cat=cat;p.cb=cb;p.cnt=g(r,'cnt');p.u=g(r,'um')||'caja';p.p=pm!==''?N(pm):null;p.upz=g(r,'uz')||'pieza';p.pz=pz!==''?N(pz):null;
+p.n=full;p.key=key;p.cat=cat;p.cb=cb;p.cnt=g(r,'cnt');p.u=g(r,'um')||'caja';p.p=pm!==''?numHoja(pm):null;p.upz=g(r,'uz')||'pieza';p.pz=pz!==''?numHoja(pz):null;
 p.ret=/^(si|sí|s|x|1|ret|yes)/i.test(g(r,'ret'));p.src='sheet';p.ord=i;if(cat&&catOrd.indexOf(cat)<0)catOrd.push(cat)});
 if(!n)throw 'La hoja no tiene productos';
 D.PR=D.PR.filter(function(p){if(p.src!=='sheet'||vistos[p.id])return true;return D.CL.some(function(c){return envOwe(c,p.id)>0})});

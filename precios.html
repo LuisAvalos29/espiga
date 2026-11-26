@@ -67,6 +67,9 @@ async function entrar(){var u=$('u').value.trim().toLowerCase(),p=$('p').value;i
 var h=await sha(u+':'+p);if(!USERS[h]){$('le').textContent='Usuario o contraseña incorrectos.';return}try{localStorage.setItem(KSES,'ok')}catch(e){}inicio()}
 function salir(){try{localStorage.removeItem(KSES)}catch(e){}login()}
 /* ---- hoja ---- */
+function numHoja(x){var s=String(x==null?'':x).replace(/[$\s ]/g,'');if(!s)return null;var c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+if(c>=0&&d>=0){s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(c>=0){s=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+var n=parseFloat(s);return isFinite(n)?n:null}
 function csvParse(s){var R=[],row=[],f='',q=false,i=0,c;s=String(s).replace(/^﻿/,'');
 for(;i<s.length;i++){c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
 else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}
@@ -77,7 +80,7 @@ mm=u.match(/\/spreadsheets\/d\/([\w-]+)/);if(mm)return 'https://docs.google.com/
 function leer(txt){var R=csvParse(txt);if(R.length<2)throw 'vacía';var H=R[0].map(normN);function ix(f){for(var i=0;i<H.length;i++)if(f(H[i]))return i;return -1}
 var I={cat:ix(function(h){return h==='categoria'}),n:ix(function(h){return h==='producto'}),pr:ix(function(h){return h.indexOf('presentacion')===0}),cnt:ix(function(h){return h.indexOf('cant')===0}),um:ix(function(h){return h==='unidadmayoreo'}),pm:ix(function(h){return h==='preciomayoreo'}),uz:ix(function(h){return h==='unidadmenudeo'}),pz:ix(function(h){return h==='preciomenudeo'}),ret:ix(function(h){return h.indexOf('retorn')===0})};
 if(I.n<0)throw 'sin columna Producto';function g(r,k){return I[k]>=0&&r[I[k]]!=null?String(r[I[k]]).trim():''}
-var L=[];R.slice(1).forEach(function(r){var n=g(r,'n');if(!n)return;L.push({n:(n+' '+g(r,'pr')).trim(),c:g(r,'cat')||'Otros',cnt:g(r,'cnt'),um:g(r,'um')||'caja',pm:N(g(r,'pm')),uz:g(r,'uz')||'pieza',pz:N(g(r,'pz')),ret:/^(si|sí|s|x|1|ret|yes)/i.test(g(r,'ret'))})});
+var L=[];R.slice(1).forEach(function(r){var n=g(r,'n');if(!n)return;L.push({n:(n+' '+g(r,'pr')).trim(),c:g(r,'cat')||'Otros',cnt:g(r,'cnt'),um:g(r,'um')||'caja',pm:numHoja(g(r,'pm')),uz:g(r,'uz')||'pieza',pz:numHoja(g(r,'pz')),ret:/^(si|sí|s|x|1|ret|yes)/i.test(g(r,'ret'))})});
 if(!L.length)throw 'sin productos';return L}
 function hojaURL(){if(P.url)return P.url;try{var d=JSON.parse(localStorage.getItem('espiga_dorada_v1'));if(d&&d.sheetUrl)return d.sheetUrl}catch(e){}return ''}
 var cargando=false;
