@@ -55,8 +55,8 @@ nav svg{width:24px;height:24px}
 #ticket{background:#fff;border:1px dashed #9AA39D;border-radius:6px;padding:16px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#000;max-width:340px;margin:12px auto}
 #ticket .c{text-align:center}#ticket .tl{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 #ticket hr{border:none;border-top:1px dashed #000;margin:8px 0}#ticket .gr{font-size:15px;font-weight:700}
-@media print{body{background:#fff}nav,#app>*:not(#ticket):not(#plw){display:none!important}#app{padding:0}#ticket{border:none;max-width:none;margin:0;padding:0;font-size:11px}
-body.pl #plw{height:auto!important;margin:0}body.pl #plista{transform:none!important;width:auto!important;box-shadow:none!important;border:none!important;padding:0!important}}
+@media print{body{background:#fff}nav,#app>*:not(#ticket):not(#plw){display:none!important}#app{padding:0!important;max-width:none!important;margin:0!important}#ticket{border:none;max-width:none;margin:0;padding:0;font-size:11px}
+body.pl #plw{height:auto!important;margin:0;overflow:visible}body.pl #plista{transform:none!important;width:730px!important;box-shadow:none!important;border:none!important;padding:0!important}}
 #plw{overflow:hidden;margin:10px 0}
 #plista{width:760px;background:#fff;border:1px solid #E4E8E2;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px 20px;transform-origin:top left;color:#000;font-family:Arial,Helvetica,sans-serif}
 #plista .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0F7A4F;padding-bottom:6px;margin-bottom:8px}
@@ -513,7 +513,12 @@ return '<div id="plw"><div id="plista" style="font-size:'+fs+'px;line-height:1.3
 G.map(function(g){return '<div class="pc"><div class="pct"><span>'+esc(g[0])+'</span><span style="display:flex;gap:6px;font-size:.85em"><span class="pv">Mayoreo</span><span class="pv">Menudeo</span></span></div>'+g[1].map(function(p){return '<div class="pr"><span>'+esc(p.n)+(p.ret?' <b style="font-size:.75em;color:#8A3D05">RET</b>':'')+'</span><span class="pv">'+pv(p,'may')+'</span><span class="pv">'+pv(p,'pz')+'</span></div>'}).join('')+'</div>'}).join('')+'</div></div></div>'}
 function verLista(){U.plist=true;render();window.scrollTo(0,0)}
 function ajustaLista(){var w=$('plw'),p=$('plista');if(!w||!p)return;var s=Math.min(1,(w.clientWidth||340)/(p.offsetWidth||760));p.style.transform='scale('+s+')';w.style.height=(p.offsetHeight*s+2)+'px'}
-function imprimeLista(){document.body.classList.add('pl');var st=document.createElement('style');st.id='pgs';st.textContent='@page{size:letter;margin:8mm}';document.head.appendChild(st);setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('pl');var x=$('pgs');if(x)x.remove()},500)},50)}
+function imprimeLista(){var p=$('plista');if(!p)return;var w=$('plw');
+p.style.transform='none';p.style.width='730px';p.style.padding='0';p.style.border='none';var fs0=p.style.fontSize,fs=parseFloat(fs0)||12;
+while(p.offsetHeight>820&&fs>6){fs-=0.25;p.style.fontSize=fs+'px'}document.body.classList.add('pl');
+var st=document.createElement('style');st.id='pgs';st.textContent='@page{size:letter;margin:8mm}';document.head.appendChild(st);
+var listo=false;function fin(){if(listo)return;listo=true;document.body.classList.remove('pl');p.style.fontSize=fs0;p.style.width='';p.style.padding='';p.style.border='';var x=$('pgs');if(x)x.remove();ajustaLista();window.removeEventListener('afterprint',fin)}
+window.addEventListener('afterprint',fin);setTimeout(function(){window.print();setTimeout(fin,120000)},80)}
 function enlaceEmp(){if(!D.sheetUrl){msgS('Primero conecta tu hoja de Google.','err');return}var u=location.href.split('#')[0].replace(/[^\/]*$/,'')+'precios.html#s='+encodeURIComponent(D.sheetUrl);
 if(navigator.share){navigator.share({title:'Precios Espiga Dorada',text:'Abre este enlace para ver los precios:',url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u);msgS('Enlace copiado: '+u,'')}catch(e){msgS(u,'')}}}
 function marcaCat(b){var bs=b.parentNode.children;for(var i=0;i<bs.length;i++){bs[i].style.background='';bs[i].style.color='';bs[i].style.borderColor=''}b.style.background='#16201B';b.style.color='#fff';b.style.borderColor='transparent'}
