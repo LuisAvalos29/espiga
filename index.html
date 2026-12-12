@@ -165,7 +165,7 @@ h+='<div class="mt"><small>Tortilla entregada hoy</small><div style="display:fle
 h+='<div class="sec">Deben más de tortilla</div>'+(top.length?'<div class="cd" style="padding:6px 14px">'+top.map(function(x){return '<div class="ln"><span>'+esc(x.c.n)+'</span><b class="debe">'+m(x.q)+'</b></div>'}).join('')+'</div>':'<div style="font-size:14px;color:#5B6660">Nadie debe tortilla.</div>');
 h+='<button class="w dark" style="margin-top:18px" onclick="dosToques(\'cerrar\',cerrarDia)">'+(U.conf==='cerrar'?'Toca otra vez para cerrar el día':'Cerrar el día')+'</button><div style="font-size:13px;color:#5B6660;margin-top:6px">Guarda lo que quedó debiendo cada cliente, pasa al día siguiente y saca la hoja en Excel con los adeudos.</div>'+(U.recien?'<div class="warn" style="background:#E3F1EA;color:#0B5C3B">Día cerrado. Si no se abrió la hoja, toca <b>Hoja del día en Excel</b> abajo.</div>':'');
 h+='<button class="w" style="margin-top:18px" onclick="salirA()">Cerrar sesión</button>';
-h+='<div style="text-align:center;font-size:12px;color:#5B6660;margin-top:8px">Versión 29-nov</div>';
+h+='<div style="text-align:center;font-size:12px;color:#5B6660;margin-top:8px">Versión 12-dic</div>';
 h+='<div class="sec">Respaldo y Excel</div><div class="cd"><button class="w" onclick="respaldo()">Guardar respaldo</button><label class="w" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #D5DBD3;border-radius:12px;margin-top:8px;background:#fff;font-size:16px">Recuperar respaldo<input type="file" accept=".json,application/json" style="display:none" onchange="importar(this)"></label><button class="w" style="margin-top:8px" onclick="hojaExcel()">Hoja del día en Excel</button><div class="err" id="rerr"></div><div style="font-size:13px;color:#5B6660">Haz un respaldo seguido. Si borras el ícono de la app se borran los datos.</div></div>';
 return h}
 function cerrarDia(){D.CL.forEach(function(c){var r=calcT(c);if(r.kk||r.pag||r.dvk)c.hist.unshift({f:D.fecha,k:r.k,dv:r.dvk,pag:r.pag,cargo:r2(r.cargo-r.iDev),quedo:r.quedo,prev:c.sT,e:JSON.parse(JSON.stringify(c.hoy.e)),dvd:JSON.parse(JSON.stringify(c.hoy.dev)),pr:{cal:pT(c,'cal'),fri:pT(c,'fri'),chi:pT(c,'chi')}});if(c.hist.length>90)c.hist.length=90;c.sT=r.quedo;c.hoy=nh()});
@@ -446,7 +446,8 @@ function quitarPM(k){delete cli(U.cli).pm[k];guardar();render()}
 function setPM(k,x){var c=cli(U.cli);if(x==='')delete c.pm[k];else c.pm[k]=N(x);guardar()}
 
 /* ---------- Precios ---------- */
-function pPrecios(){var pt=U.pt==='tor'?'tor':'prod';var h='<div class="sg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">'+[['prod','Productos'],['tor','Tortilla']].map(function(x){return '<button onclick="U.pt=\''+x[0]+'\';U.conf=null;U.ep=null;render()" class="'+(pt===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+function pPrecios(){var pt=U.pt==='tor'||U.pt==='calc'?U.pt:'prod';var h='<div class="sg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">'+[['prod','Productos'],['tor','Tortilla'],['calc','Calculadora']].map(function(x){return '<button onclick="U.pt=\''+x[0]+'\';U.conf=null;U.ep=null;render()" class="'+(pt===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+if(pt==='calc')return h+pCalc();
 if(pt==='tor')return h+'<h1>Precios de tortilla</h1><div style="font-size:14px;color:#5B6660;margin-top:4px">Precio general por kg. Los precios de cada cliente están en su página.</div><div class="cd" style="padding:4px 14px;margin-top:12px">'+K.map(function(k){return pin(D.TP[k].n,D.TP[k].p,'0','D.TP.'+k+'.p=N(this.value);guardar()')}).join('')+'</div>';
 h+='<div style="display:flex;justify-content:space-between;align-items:center"><h1>Productos</h1><button onclick="U.ep=U.ep===\'nuevo\'?null:\'nuevo\';U.conf=null;render()">'+svg(U.ep==='nuevo'?'x':'plus')+' Producto</button></div>';
 if(U.plist)return h+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button onclick="U.plist=false;render()">'+svg('back')+' Productos</button><button class="pri" onclick="imprimeLista()">Imprimir o guardar PDF</button></div><div style="font-size:13px;color:#5B6660;margin-top:8px">Así se ve tu lista. Al tocar el botón se crea un PDF de una sola hoja carta: en el menú que aparece elige Imprimir, o guárdalo o mándalo por WhatsApp.</div>'+listaImp();
@@ -548,6 +549,63 @@ if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({file
 var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;a.target='_blank';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},3000)}
 function enlaceEmp(){if(!D.sheetUrl){msgS('Primero conecta tu hoja de Google.','err');return}var u=location.href.split('#')[0].replace(/[^\/]*$/,'')+'precios.html#s='+encodeURIComponent(D.sheetUrl);
 if(navigator.share){navigator.share({title:'Precios Espiga Dorada',text:'Abre este enlace para ver los precios:',url:u}).catch(function(){})}else{try{navigator.clipboard.writeText(u);msgS('Enlace copiado: '+u,'')}catch(e){msgS(u,'')}}}
+/* ---------- Calculadora y pedido con precios ---------- */
+function pCalc(){var st=U.ct2==='cot'?'cot':'calc';
+var h='<div class="sg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">'+[['calc','Calculadora'],['cot','Pedido con precios']].map(function(x){return '<button onclick="U.ct2=\''+x[0]+'\';render()" class="'+(st===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+return h+(st==='calc'?calcHtml():cotHtml())}
+/* calculadora general */
+function calcHtml(){U.calc=U.calc||{e:''};var K=[['C','f'],['⌫','f'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['0','z'],['.'],['=','eq']];
+return '<div class="cd" style="padding:14px"><div id="cdisp" style="min-height:28px;text-align:right;font-size:20px;color:#5B6660;word-break:break-all">'+esc(U.calc.e||'')+'</div><div id="cres" style="text-align:right;font-size:40px;font-weight:700;min-height:52px;word-break:break-all">'+calcRes()+'</div>'+
+'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">'+K.map(function(k){var s='min-height:62px;font-size:24px;border-radius:16px;';if(k[1]==='o')s+='background:#E3F1EA;color:#0B5C3B;font-weight:700;border-color:transparent;';if(k[1]==='f')s+='background:#ECEEEA;border-color:transparent;';if(k[1]==='eq')s+='background:#0F7A4F;color:#fff;font-weight:700;border-color:transparent;';if(k[1]==='z')s+='grid-column:span 2;';
+return '<button onclick="calcK(\''+k[0]+'\')" style="'+s+'" aria-label="'+({'⌫':'Borrar','C':'Limpiar','÷':'Dividir','×':'Multiplicar','−':'Restar','+':'Sumar','=':'Igual','%':'Por ciento'}[k[0]]||k[0])+'">'+k[0]+'</button>'}).join('')+'</div></div>'}
+function calcEval(e){var t=String(e||'').replace(/[+\-×÷−]+$/,'');if(!t)return null;var tk=t.match(/(\d*\.?\d+%?|\d+\.%?|[+×÷−])/g);if(!tk)return null;
+var nums=[],pc=[],ops=[],neg=false,expect=true;for(var i=0;i<tk.length;i++){var x=tk[i];if('+×÷−'.indexOf(x)>=0){if(expect){if(x==='−'){neg=!neg;continue}return null}ops.push(x);expect=true}else{var v=parseFloat(x),isp=/%$/.test(x);if(isp)v=v/100;if(neg)v=-v;neg=false;nums.push(v);pc.push(isp);expect=false}}
+if(nums.length!==ops.length+1)return null;var n2=[nums[0]],p2=[pc[0]],o2=[];for(i=0;i<ops.length;i++){if(ops[i]==='×'){n2[n2.length-1]*=nums[i+1];p2[p2.length-1]=false}else if(ops[i]==='÷'){if(nums[i+1]===0)return NaN;n2[n2.length-1]/=nums[i+1];p2[p2.length-1]=false}else{o2.push(ops[i]);n2.push(nums[i+1]);p2.push(pc[i+1])}}
+var r=n2[0];for(i=0;i<o2.length;i++){var w=p2[i+1]?r*n2[i+1]:n2[i+1];r=o2[i]==='+'?r+w:r-w}return Math.round(r*1e8)/1e8}
+function calcRes(){var r=calcEval(U.calc&&U.calc.e);if(r===null)return '0';if(!isFinite(r))return 'Error';return r.toLocaleString('es-MX',{maximumFractionDigits:6})}
+function calcK(k){U.calc=U.calc||{e:''};var e=U.calc.e||'',last=e.slice(-1);
+if(k==='C')e='';else if(k==='⌫')e=e.slice(0,-1);
+else if(k==='='){var r=calcEval(e);e=r===null||!isFinite(r)?e:String(r)}
+else if('+×÷−'.indexOf(k)>=0){if(!e&&k!=='−')e='0';if('+×÷−'.indexOf(last)>=0&&e.length>1)e=e.slice(0,-1);e+=k}
+else if(k==='%'){if(/\d$/.test(e))e+='%'}
+else if(k==='.'){var seg=e.split(/[+×÷−]/).pop();if(seg.indexOf('.')<0)e+=(seg===''?'0.':'.')}
+else{if(last==='%')e+='×';e+=k}
+U.calc.e=e;$('cdisp').textContent=e;$('cres').textContent=calcRes()}
+/* pedido con precios (solo consulta) */
+function cotSt(){U.cot=U.cot||{cid:0,items:[],sel:null,tk:false};return U.cot}
+function cotCli(){var s=cotSt();return s.cid?cli(s.cid):null}
+function cotHtml(){var s=cotSt(),c=cotCli();if(s.tk)return cotTicket();
+var h='<div class="cd"><label for="qcli" style="font-size:14px;font-weight:600">Cliente</label><select id="qcli" onchange="cotSt().cid=+this.value||0;render()" style="margin-top:6px"><option value="0">Sin cliente (precio general)</option>'+D.CL.slice().sort(function(a,b){return a.n.localeCompare(b.n)}).map(function(x){return '<option value="'+x.id+'"'+(x.id===s.cid?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select>'+
+(c&&Object.keys(c.pm||{}).length?'<div style="font-size:12px;color:#0F7A4F;margin-top:4px">Se usan sus precios especiales donde los tenga.</div>':'')+'</div>';
+if(!D.PR.length)return h+'<div style="font-size:14px;color:#5B6660;padding:10px 0">Todavía no hay productos en tu lista.</div>';
+h+='<div class="cd" style="margin-top:10px"><input id="qb" placeholder="Buscar producto: nombre o código" '+CBA+' oninput="cotSug()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();cotSug(1)}" aria-label="Buscar producto"><div id="qsug"></div><div id="qsel">'+cotSelHtml()+'</div><div class="err" id="qerr"></div></div>';
+h+='<div id="qlist">'+cotLista()+'</div>';return h}
+function cotSug(enter){var e=$('qb');if(!e)return;var raw=e.value,c=cotCli(),L=busca(raw,8).filter(function(p){return tieneT(p,'may')||tieneT(p,'pz')}),v=normCB(raw);
+if(L.length===1&&((v&&L[0].cb===v)||enter)){cotElegir(L[0].id);return}
+$('qsug').innerHTML=raw.trim()?(L.length?'<div style="border:1px solid #E4E8E2;border-radius:12px;margin-top:6px;overflow:hidden">'+L.map(function(p){return '<button onclick="cotElegir(\''+p.id+'\')" style="width:100%;height:auto;text-align:left;border:none;border-bottom:1px solid #E4E8E2;border-radius:0;padding:10px 12px;display:block"><b style="font-weight:600">'+esc(p.n)+'</b> <span style="font-size:12px;color:#5B6660">· '+esc(catDe(p))+'</span><br><span style="font-size:13px;color:#3D4842">'+precTxt(c,p)+'</span></button>'}).join('')+'</div>':'<div class="err">No se encontró ese producto.</div>'):''}
+function cotElegir(id){var p=prod(id);if(!p)return;var s=cotSt();s.sel={id:id,t:tieneT(p,'may')?'may':'pz'};$('qb').value='';$('qsug').innerHTML='';$('qerr').textContent='';$('qsel').innerHTML=cotSelHtml();var q=$('qq');if(q)q.focus()}
+function cotSelHtml(){var s=cotSt(),c=cotCli(),p=s.sel&&prod(s.sel.id);if(!p)return '';var T=['may','pz'].filter(function(t){return tieneT(p,t)});
+return '<div style="background:#F5F6F3;border-radius:12px;padding:10px 12px;margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-weight:600">'+esc(p.n)+'</b><button aria-label="Cancelar" onclick="cotSt().sel=null;$(\'qsel\').innerHTML=\'\'" style="padding:0 10px;min-height:36px">'+svg('x')+'</button></div>'+
+'<div class="sg" style="grid-template-columns:repeat('+T.length+',minmax(0,1fr));margin:8px 0">'+T.map(function(t){return '<button onclick="cotT(\''+t+'\')" class="'+(s.sel.t===t?'on':'')+'">'+(t==='pz'?'Menudeo':'Mayoreo')+'<br><span style="font-size:12px">'+esc(uV(p,t))+' '+m(pV(c,p.id,t))+'</span></button>'}).join('')+'</div>'+
+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px"><input id="qq" type="text" inputmode="decimal" autocomplete="off" placeholder="Cantidad ('+esc(uV(p,s.sel.t))+')" aria-label="Cantidad" style="text-align:right" onkeydown="if(event.key===\'Enter\')cotAdd()"><button class="pri" onclick="cotAdd()">Agregar</button></div></div>'}
+function cotT(t){var q=$('qq')?$('qq').value:'';cotSt().sel.t=t;$('qsel').innerHTML=cotSelHtml();if(q)$('qq').value=q}
+function cotAdd(){var s=cotSt(),q=N($('qq')?$('qq').value:'');if(!s.sel){$('qerr').textContent='Busca y elige un producto.';return}if(!(q>0)){$('qerr').textContent='Escribe la cantidad.';return}
+var it=s.items.find(function(x){return x.id===s.sel.id&&x.t===s.sel.t});if(it)it.q=r2(it.q+q);else s.items.push({id:s.sel.id,t:s.sel.t,q:q});s.sel=null;$('qsel').innerHTML='';$('qerr').textContent='';$('qlist').innerHTML=cotLista();var b=$('qb');if(b)b.focus()}
+function cotItems(){var c=cotCli();return cotSt().items.filter(function(it){var p=prod(it.id);return p&&tieneT(p,it.t)}).map(function(it){var p=prod(it.id),pr=pV(c,it.id,it.t);return{it:it,p:p,pr:pr,sub:r2(it.q*pr)}})}
+function cotTotal(){return r2(cotItems().reduce(function(a,x){return a+x.sub},0))}
+function cotLista(){var L=cotItems();if(!L.length)return '<div style="font-size:14px;color:#5B6660;padding:14px 4px">Agrega productos para ver el total del pedido.</div>';
+var n=L.reduce(function(a,x){return a+x.it.q},0);
+return '<div class="cd" style="margin-top:10px;padding:4px 14px">'+L.map(function(x){var i=cotSt().items.indexOf(x.it);return '<div class="fl"><span>'+esc(x.p.n)+'<br><span style="color:#5B6660;font-size:13px">'+(x.it.t==='pz'?'Menudeo':'Mayoreo')+': '+r2(x.it.q)+' '+esc(uV(x.p,x.it.t))+' × '+m(x.pr)+'</span></span><span style="display:flex;align-items:center;gap:8px"><b>'+m(x.sub)+'</b><button aria-label="Quitar '+esc(x.p.n)+'" onclick="cotSt().items.splice('+i+',1);$(\'qlist\').innerHTML=cotLista()" style="padding:0 10px">'+svg('x')+'</button></span></div>'}).join('')+
+'<div class="ln" style="font-size:22px;font-weight:800;padding:12px 0"><span>Total</span><span>'+m(cotTotal())+'</span></div></div><div style="font-size:12px;color:#5B6660;margin:6px 4px">'+L.length+' producto'+(L.length===1?'':'s')+' · solo para consultar, no se guarda en ninguna cuenta.</div>'+
+'<div class="g2" style="margin-top:8px"><button class="pri" onclick="cotSt().tk=true;render();window.scrollTo(0,0)">Ver ticket</button><button onclick="dosToques(\'qclr\',function(){cotSt().items=[];render()})" class="'+(U.conf==='qclr'?'danger':'')+'">'+(U.conf==='qclr'?'¿Borrar todo?':'Limpiar pedido')+'</button></div>'}
+function cotLineas(){var c=cotCli(),ah=new Date(),L=[['T','LA ESPIGA DORADA'],['C','Reforma Nº 318, Macuspana, Tab.'],['C','PEDIDO · SOLO CONSULTA'],['HR'],['L','Fecha',fCorta(hoyISO())+' '+pad(ah.getHours())+':'+pad(ah.getMinutes())],['L','Cliente',c?c.n:'Público en general'],['HR']];
+cotItems().forEach(function(x){L.push(['S',x.p.n]);L.push(['L','  '+r2(x.it.q)+' '+uV(x.p,x.it.t)+' x '+m(x.pr),m(x.sub)])});
+L.push(['HR']);L.push(['G','TOTAL',m(cotTotal())]);L.push(['HR']);L.push(['C','Precios sujetos a cambio.']);return L}
+function cotTicket(){var L=cotLineas();return '<button onclick="cotSt().tk=false;render()">'+svg('back')+' Pedido</button><div id="ticket">'+L.map(function(l){
+if(l[0]==='T')return '<div class="c gr">'+esc(l[1])+'</div>';if(l[0]==='C')return '<div class="c">'+esc(l[1])+'</div>';if(l[0]==='HR')return '<hr>';if(l[0]==='S')return '<div style="font-weight:700;margin-top:4px">'+esc(l[1])+'</div>';
+return '<div class="tl'+(l[0]==='G'?' gr':'')+'"><span style="white-space:pre">'+esc(l[1])+'</span><span style="white-space:nowrap">'+esc(l[2])+'</span></div>'}).join('')+'</div><div class="g2" style="max-width:340px;margin:0 auto"><button class="pri" onclick="cotCompartir()">Compartir</button><button onclick="cotSt().tk=false;render()">Editar pedido</button></div>'}
+function cotCompartir(){var t=cotLineas().map(function(l){if(l[0]==='HR')return '--------------------';if(l[0]==='T')return '*'+l[1]+'*';if(l[0]==='C'||l[0]==='S')return l[1];if(l[0]==='G')return '*'+l[1]+': '+l[2]+'*';return l[1].trim()+': '+l[2]}).join('\n');
+if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t)}catch(e){}}}
 function marcaCat(b){var bs=b.parentNode.children;for(var i=0;i<bs.length;i++){bs[i].style.background='';bs[i].style.color='';bs[i].style.borderColor=''}b.style.background='#16201B';b.style.color='#fff';b.style.borderColor='transparent'}
 function listaProd(){var e=$('lp');if(e)e.innerHTML=filasProd()}
 function filasProd(){var q=(U.qp||'').trim(),L=q?busca(q,500):D.PR.slice(),cs=cats(),cf=U.cf&&cs.indexOf(U.cf)>=0?U.cf:'';if(cf)L=L.filter(function(p){return catDe(p)===cf});
